@@ -4,9 +4,11 @@
 
 <script lang="ts">
   import { src } from '../../api/http'
-  import { angle, center, type El, font, head, LINE, lines, path } from './scene'
+  import { angle, bars, center, type El, font, head, LINE, lines, path } from './scene'
 
-  let { els, hide = null, thumb = false }: { els: El[]; hide?: string | null; thumb?: boolean } = $props()
+  let { els, hide = null, thumb = 0 }: { els: El[]; hide?: string | null; thumb?: number } = $props()
+
+  const READABLE = 4
 
   function spin(e: El) {
     const a = angle(e)
@@ -16,7 +18,7 @@
   }
 </script>
 
-<g class="shapes" class:thumb>
+<g class="shapes" class:thumb={thumb > 0}>
   {#each els as e (e.id)}
     {#if e.id !== hide}
       {@const c = tones[e.c] ?? tones[0]}
@@ -35,6 +37,8 @@
           <path d="M{e.x1} {e.y1}L{e.x2} {e.y2}{head(e)}" style:stroke={c} />
         {:else if e.t === 'image'}
           <image href={src(e.img)} x={e.x} y={e.y} width={e.w} height={e.h} preserveAspectRatio="none" />
+        {:else if e.t === 'text' && font(e) < thumb * READABLE}
+          <path class="bars" d={bars(e)} style:stroke={c} />
         {:else if e.t === 'text'}
           {@const f = font(e)}
           <text x={e.x} y={e.y} font-size={f} style:fill={c}>
@@ -71,5 +75,15 @@
   .thumb :is(path, rect, ellipse) {
     vector-effect: non-scaling-stroke;
     stroke-width: 1.5;
+  }
+
+  .thumb .bars {
+    stroke-width: 1;
+    stroke-linecap: butt;
+    opacity: 0.5;
+  }
+
+  .thumb text {
+    text-rendering: geometricPrecision;
   }
 </style>
