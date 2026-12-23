@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { at, bounds, center, clone, corners, type El, grabs, grow, inside, move, read, resize, thin, tiny, turn, words, write } from './scene'
+import { at, bars, bounds, center, clone, corners, type El, grabs, grow, inside, move, read, resize, thin, tiny, turn, words, write } from './scene'
 
 const rect: El = { id: 'r', t: 'rect', c: 0, x: 0, y: 0, w: 100, h: 50 }
 const note: El = { id: 't', t: 'text', c: 0, x: 200, y: 200, s: 'Fluxo\nde login' }
@@ -15,6 +15,15 @@ describe('board', () => {
 
   it('a busca só enxerga os textos', () => {
     expect(words([rect, note])).toBe('Fluxo\nde login')
+  })
+
+  it('na miniatura, cada linha escrita vira um traço e a linha vazia não', () => {
+    const d = bars({ id: 't', t: 'text', c: 0, x: 10, y: 20, s: 'Fluxo de login\n\noi' })
+    const runs = [...d.matchAll(/M(\S+) (\S+)h(\d+\.?\d*)/g)].map((m) => m.slice(1).map(Number))
+    expect(runs).toHaveLength(2)
+    expect(runs.every(([x]) => x === 10)).toBe(true)
+    expect(runs[1][1]).toBeGreaterThan(runs[0][1])
+    expect(runs[0][2]).toBeGreaterThan(runs[1][2])
   })
 
   it('acerta a borda do retângulo, não o miolo', () => {

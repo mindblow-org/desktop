@@ -336,6 +336,13 @@ export function clone(els: El[], dx: number, dy: number, id: () => string): El[]
   return els.map((e) => ({ ...move(e, dx, dy), id: id() }))
 }
 
+export function bars(e: Label): string {
+  const f = font(e)
+  return lines(e.s)
+    .map((l, i) => (l.trim() ? `M${e.x} ${e.y + f * (0.68 + i * LINE)}h${measure(l, f)}` : ''))
+    .join('')
+}
+
 export function path(pts: number[]): string {
   if (pts.length < 4) return ''
   let d = `M${pts[0]} ${pts[1]}`

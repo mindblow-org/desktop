@@ -6,21 +6,26 @@
   import { bounds, read } from './scene'
   import Shapes from './Shapes.svelte'
 
+  const WIDTH = 180
+  const HEIGHT = 96
+
   let { note }: { note: Note } = $props()
   const t = $derived(note.title.trim())
   const els = $derived(read(note.body))
   const view = $derived.by(() => {
     const b = bounds(els)
-    if (!b) return ''
+    if (!b) return null
     const p = Math.max(b.w, b.h) * 0.06 + 8
-    return `${b.x - p} ${b.y - p} ${b.w + p * 2} ${b.h + p * 2}`
+    const w = b.w + p * 2
+    const h = b.h + p * 2
+    return { box: `${b.x - p} ${b.y - p} ${w} ${h}`, unit: Math.max(w / WIDTH, h / HEIGHT) }
   })
 </script>
 
 {#if t}<h3>{t}</h3>{/if}
 <div class="pic">
   {#if view}
-    <svg viewBox={view} preserveAspectRatio="xMidYMid meet" aria-hidden="true"><Shapes {els} thumb /></svg>
+    <svg viewBox={view.box} preserveAspectRatio="xMidYMid meet" aria-hidden="true"><Shapes {els} thumb={view.unit} /></svg>
   {:else}
     <span>vazio</span>
   {/if}
